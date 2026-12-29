@@ -4,14 +4,13 @@ Linux · CPython 3.10+ · 单工作区 · Streamable HTTP · 端口 8765
 
 交付包只初始化空目录和随机凭据。没有业务映射、旧本体、历史运行数据、答案、模型或数据库账号。题库独立交付，放在建模 Agent 无法读取的位置。不要把整个交付目录作为建模资料。生产接入前先在测试环境验证。
 
-## 1. 解压与断网自检
+## 1. 直接使用源码与断网自检
 
-使用带 sqlite3、ssl、zlib、fcntl 的系统 Python，推荐用仍受维护的 Python 版本。无需在服务器上安装 Docker、pip 或从外网下载包。下面示例先以普通用户在存放两个压缩包和 SHA256SUMS 的目录执行。若仅导入服务包，可用 `grep 'evo-linux.tar.gz$' SHA256SUMS | sha256sum -c -` 只校验它。
+使用带 sqlite3、ssl、zlib、fcntl 的 Linux 系统 Python 3.10+。容器部署另见 [Docker 指南](../DEPLOY.md)。原生部署在源码根目录执行以下命令，服务依赖已展开，无需下载压缩包或运行 pip。
 
 ```bash
-sha256sum -c SHA256SUMS
-tar -xzf evo-linux.tar.gz
-cd evo-linux
+sha256sum -c SOURCE.sha256
+cd service
 python3 -V
 python3 -B check.py
 ```
@@ -20,7 +19,7 @@ python3 -B check.py
 
 ## 2. 建立空工作区
 
-以下示例以已有的低权限服务用户运行。服务代码和数据分开保存。若先做个人测试，可以在解压目录使用下列命令，首次初始化只做一次。
+以下示例以已有的低权限服务用户运行。服务代码和数据分开保存。若先做个人测试，可以在 service 目录使用下列命令，首次初始化只做一次。
 
 ```bash
 STATE="$HOME/evo-state"
@@ -53,7 +52,7 @@ python3 -B check.py --live "$HOME/evo-state" \
 
 ## 4. 可选 systemd 常驻
 
-使用示例单元前按实际环境调整。假设运维已建立独立的 evo 用户与组，在 /opt/evo-linux 放置解压后的代码，目录归运维所有，服务用户只读。Python 路径须与自检相同，证书目录需对 evo 可读。由运维执行下列命令。此例从全新的 /var/lib/evo-mcp/state 开始，切勿指向已用目录重做初始化。
+使用示例单元前按实际环境调整。假设运维已建立独立的 evo 用户与组，在 /opt/evo-linux 放置service 目录的内容，目录归运维所有，服务用户只读。Python 路径须与自检相同，证书目录需对 evo 可读。由运维执行下列命令。此例从全新的 /var/lib/evo-mcp/state 开始，切勿指向已用目录重做初始化。
 
 ```bash
 sudo install -d -o evo -g evo -m 0700 /var/lib/evo-mcp
@@ -101,7 +100,7 @@ python3 -B replay.py --state "$HOME/evo-state" \
 
 ## 7. 组件边界
 
-- official/ 为 ruc-datalab/EvoOntology 1.1.0 的 git 归档，提交 379f61144bd7a3351819b828194ec91d86e2bb6d。官方核心、三个技能、原生 stdio、文档和上游测试均保留。上游公开测试样例不加载为服务数据。可选论文 benchmark 的模型、数据、评测环境及额外依赖不在本次服务运行范围内。
+- official/ 为 ruc-datalab/EvoOntology 1.1.0 的运行核心及技能文档，提交 379f61144bd7a3351819b828194ec91d86e2bb6d。保留三个技能的 Markdown 资料、原生 stdio 和可视化资源。可选论文 benchmark 的模型、数据、评测环境及额外依赖不在本次服务运行范围内。
 - gateway.py 为本地适配，复用官方分派器，增加固定工作区、权限区分、单写者锁、请求限制、HTTPS 和 stateless Streamable HTTP。支持 2025-03-26、2025-06-18、2025-11-25。同步 POST 返回 JSON，通知返回 202，GET /mcp 返回 405，不提供长连接推送。服务器禁用弹出浏览器，拒绝覆盖已有版本。SQLite 仅允许已注册任务在状态目录 sqlite/ 下的只读回放。该目录默认空白。
-- ui/ 为本地大图浏览适配。官方原始多版本 HTML 仍保留在工作区中。lib/ 包含纯 Python wheel，直接离线加载，许可证保留在各 wheel 内。sdk_check.py 是可选开发验证，需另有官方 Python MCP SDK，服务器运行与离线验收不需要它。
+- ui/ 为本地大图浏览适配。官方原始多版本 HTML 仍保留在工作区中。vendor/ 包含展开的纯 Python 依赖及其许可证。sdk_check.py 是可选开发验证，需另有官方 Python MCP SDK，服务器运行与离线验收不需要它。
 - 模型和业务数据都在内网配置。本服务没有通用聊天问数首页，也不提供自动读取 Excel、模型推理或生产数据库连接器。图谱、工作区、轨迹、回放结果都应视为内网资料。

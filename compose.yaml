@@ -1,0 +1,26 @@
+services:
+  evo:
+    image: evoontology-intranet:local
+    pull_policy: never
+    build:
+      context: .
+      network: none
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.10-slim}
+    environment:
+      EVO_ORIGIN: ${EVO_ORIGIN:-}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - evo_state:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=128m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  evo_state: {}

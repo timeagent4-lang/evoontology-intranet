@@ -13,7 +13,7 @@ from datetime import datetime
 from http import HTTPStatus
 
 BASE = Path(__file__).resolve().parent
-sys.path[:0] = [str(BASE / "official")] + [str(p) for p in (BASE / "lib").glob("*.whl")]
+sys.path[:0] = [str(BASE / "official"), str(BASE / "vendor")]
 import fastjsonschema
 from waitress import serve
 from evoontology.runtime.mcp_server import SemanticMCPServer

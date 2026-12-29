@@ -1,0 +1,4 @@
+* -text
+*.gz binary
+service/vendor/** linguist-vendored
+service/official/** linguist-vendored
