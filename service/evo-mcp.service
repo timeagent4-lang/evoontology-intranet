@@ -1,0 +1,24 @@
+[Unit]
+Description=EvoOntology MCP intranet service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=evo
+Group=evo
+WorkingDirectory=/opt/evo-linux
+# Use the same interpreter as the offline check. Replace IP, DNS name and PEM paths.
+ExecStart=/usr/bin/python3 -B /opt/evo-linux/gateway.py serve --state /var/lib/evo-mcp/state --tls-ip 10.20.30.40 --origin https://evo.intra.example:8765 --port 8765 --cert /etc/evo/tls/fullchain.pem --key /etc/evo/tls/server.key
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/evo-mcp/state
+TimeoutStopSec=135
+
+[Install]
+WantedBy=multi-user.target

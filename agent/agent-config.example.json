@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "evo-semantic": {
+      "type": "http",
+      "url": "https://evo.intra.example:8765/mcp",
+      "headers": { "Authorization": "Bearer <INJECT_FROM_AGENT_SECRET_STORE>" }
+    }
+  }
+}
